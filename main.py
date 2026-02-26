@@ -2,6 +2,7 @@ import random
 import time
 import os
 
+
 class TypingTrainer:
     def clear_screen(self):
         os.system('cls' if os.name == 'nt' else 'clear')
@@ -31,15 +32,97 @@ class TypingTrainer:
         return texts.get(level, texts[1])
 
     def calculate_speed(self, text, time_taken):
-
         words = len(text.split())
         minutes = time_taken / 60
         if minutes > 0:
             return round(words / minutes, 2)
         return 0
 
-    def run_lesson_strict(self, level):
+    def calculate_accuracy(self, original, typed):
 
+        if not original:
+            return 0
+
+        correct = 0
+        for i in range(min(len(original), len(typed))):
+            if original[i] == typed[i]:
+                correct += 1
+
+        accuracy = round((correct / len(original)) * 100, 2)
+        return accuracy
+
+    def battle_with_mistakes(self, level):
+
+        self.clear_screen()
+        print("=" * 60)
+        print("            БИТВА С ОШИБКАМИ")
+        print("=" * 60)
+        print("Правила простые:")
+        print("1. Печатайте текст")
+        print("2. За каждую ошибку - штраф +1 секунда")
+        print("3. Цель: набрать меньше 10 ошибок")
+        print("=" * 60)
+
+        self.show_hand_position()
+        input("\nНажмите Enter, чтобы начать битву...")
+
+
+        text = self.get_random_text(level)
+
+        self.clear_screen()
+        print("  БИТВА НАЧИНАЕТСЯ! ")
+        print("-" * 40)
+        print(f"Текст для печати:")
+        print(f"\033[92m{text}\033[0m")
+        print("-" * 40)
+
+
+        mistakes = 0
+        start_time = time.time()
+        user_input = input("> ")
+        end_time = time.time()
+
+
+        for i in range(min(len(text), len(user_input))):
+            if text[i] != user_input[i]:
+                mistakes += 1
+
+
+        if len(user_input) < len(text):
+            mistakes += (len(text) - len(user_input))
+        elif len(user_input) > len(text):
+            mistakes += (len(user_input) - len(text))
+
+
+        penalty_time = mistakes * 1
+        total_time = (end_time - start_time) + penalty_time
+        speed = self.calculate_speed(text, total_time)
+
+
+        print("\n" + "=" * 60)
+        print("           РЕЗУЛЬТАТЫ БИТВЫ")
+        print("=" * 60)
+        print(f"Ошибок допущено: \033[91m{mistakes}\033[0m")
+        print(f"Чистое время: {end_time - start_time:.2f} сек")
+        print(f"Штрафное время: +{penalty_time} сек")
+        print(f"Итоговое время: {total_time:.2f} сек")
+        print(f"Скорость со штрафом: {speed} слов/мин")
+
+
+        if mistakes == 0:
+            print("\n\033[92m ИДЕАЛЬНАЯ БИТВА! НИ ОДНОЙ ОШИБКИ! \033[0m")
+        elif mistakes < 3:
+            print("\n\033[92m Отличный бой! Всего несколько ошибок \033[0m")
+        elif mistakes < 6:
+            print("\n\033[93m Неплохо, но можно точнее! \033[0m")
+        elif mistakes < 10:
+            print("\n\033[93m Тренируйтесь больше! \033[0m")
+        else:
+            print("\n\033[91m Вас победили ошибки! Попробуйте снова! \033[0m")
+
+        print("=" * 60)
+
+    def run_lesson_strict(self, level):
         self.clear_screen()
         print("-" * 60)
         print("           ️  СУПЕР-СТРОГИЙ РЕЖИМ ")
@@ -58,7 +141,6 @@ class TypingTrainer:
 
         while True:
             self.clear_screen()
-
             text = self.get_random_text(level)
 
             print("-" * 60)
@@ -71,18 +153,14 @@ class TypingTrainer:
             print("Начинайте печатать (Enter для проверки):")
             print("-" * 60)
 
-
             start_time = time.time()
             user_input = input("> ")
             end_time = time.time()
 
-
             time_taken = end_time - start_time
             total_time += time_taken
 
-
             if user_input == text:
-
                 speed = self.calculate_speed(text, time_taken)
 
                 print("\n" + "-" * 60)
@@ -99,13 +177,10 @@ class TypingTrainer:
 
                 print("-" * 60)
                 break
-
             else:
-
                 print("\n" + "!" * 60)
                 print(" ОШИБКА! Текст напечатан неправильно!")
                 print("!" * 60)
-
 
                 error_pos = -1
                 for i in range(min(len(text), len(user_input))):
@@ -124,7 +199,6 @@ class TypingTrainer:
                     else:
                         print(f"  Ожидалось: \033[92m{text[error_pos]}\033[0m")
                         print(f"  Получено:  \033[91m(нет символа - вы ввели меньше)\033[0m")
-
 
                     print(f"\n{text}")
                     print(f"{' ' * error_pos}^")
@@ -147,7 +221,6 @@ class TypingTrainer:
                 attempt += 1
 
     def run_lesson(self, level):
-
         self.clear_screen()
         print(f"=== Урок {level} (Обычный режим) ===")
         self.show_hand_position()
@@ -190,8 +263,9 @@ class TypingTrainer:
             print("4. Урок 4 - Простые слова")
             print("5. Урок 5 - Сложные слова")
             print("6. Случайный урок (обычный)")
-            print("7.   СУПЕР-СТРОГИЙ РЕЖИМ (ошибка = конец)")
-            print("8. Показать позицию пальцев")
+            print("7. СУПЕР-СТРОГИЙ РЕЖИМ")
+            print("8.  БИТВА С ОШИБКАМИ (НОВОЕ!)")
+            print("9. Показать позицию пальцев")
             print("0. Выход")
             print("-" * 60)
 
@@ -217,6 +291,9 @@ class TypingTrainer:
                 level = random.randint(1, 7)
                 self.run_lesson_strict(level)
             elif choice == "8":
+                level = random.randint(1, 7)
+                self.battle_with_mistakes(level)
+            elif choice == "9":
                 self.show_hand_position()
                 input("\nНажмите Enter, чтобы продолжить...")
                 continue
